@@ -1,2 +1,23 @@
-# azure-paas-secure-baseline-bicep
-Secure-by-default Bicep modules for APIM with mTLS, Cosmos DB with private endpoints, and Key Vault with soft-delete/purge protection. Azure DevOps pipeline gates deployments with PSRule for Azure, failing builds on CIS/NIST 800-53 violations.
+# Azure PaaS Secure Baseline & Bicep Guardrail Pipeline
+
+This repository provides secure-by-default Azure Bicep modules for critical PaaS resources, paired with an Azure DevOps pipeline that enforces security guardrails before deployment. 
+
+## Architecture & Security Controls
+- **API Management (APIM):** Configured with mutual TLS (mTLS) for client certificate validation, preventing unauthorized API access.
+- **Cosmos DB:** Deployed with public network access disabled, routed exclusively through a Private Endpoint to ensure data remains within the trusted network boundary.
+- **Key Vault:** Enforced with soft-delete and purge protection enabled, utilizing Customer-Managed Keys (CMK) for data at rest encryption.
+
+## CI/CD Security Guardrails
+The Azure DevOps pipeline utilizes **PSRule for Azure** to scan all Bicep templates against built-in and custom rules aligned with **CIS Benchmarks** and **NIST 800-53**. If a template violates a security control (e.g., public access enabled), the pipeline fails, preventing insecure deployments.
+
+## Compliance Mapping
+| Control | Implementation |
+|---------|----------------|
+| NIST 800-53 SC-8 (Transmission Confidentiality) | APIM mTLS enforcement |
+| NIST 800-53 SC-7 (Boundary Protection) | Cosmos DB Private Endpoints, Public Network Access = Disabled |
+| NIST 800-53 SC-28 (Protection of Information at Rest) | Key Vault Purge Protection + CMK |
+
+## Getting Started
+1. Fork this repository.
+2. Connect to your Azure DevOps project.
+3. Run the `azure-pipeline-security-gate.yml` pipeline to validate the Bicep modules.
