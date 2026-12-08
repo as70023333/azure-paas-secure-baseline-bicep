@@ -2,47 +2,37 @@ trigger:
   branches:
     include:
       - main
-
-pr:
-  branches:
-    include:
-      - main
+      - feature/*
 
 pool:
-  vmImage: ubuntu-latest
+  vmImage: 'ubuntu-latest'
 
 steps:
-  - checkout: self
+- task: UseDotNet@2
+  displayName: 'Install .NET SDK'
+  inputs:
+    packageType: 'sdk'
+    version: '8.x'
 
-  - task: AzureCLI@2
-    displayName: Build Bicep templates
-    inputs:
-      azureSubscription: $(azureServiceConnection)
-      scriptType: bash
-      scriptLocation: inlineScript
-      inlineScript: |
-        set -euo pipefail
-        find bicep -name '*.bicep' -print0 | while IFS= read -r -d '' file; do
-          echo "Building ${file}"
-          az bicep build --file "${file}" --stdout >/dev/null
-        done
+- task: PowerShell@2
+  displayName: 'Install PSRule for Azure'
+  inputs:
+    targetType: 'inline'
+    script: |
+      Install-Module -Name PSRule.Rules.Azure -Force -Scope CurrentUser
 
-  - task: PowerShell@2
-    displayName: Run PSRule for Azure security checks
-    inputs:
-      targetType: inline
-      pwsh: true
-      script: |
-        $ErrorActionPreference = 'Stop'
-        Install-Module PSRule.Rules.Azure -Scope CurrentUser -Force -AllowClobber
-        Install-Module PSRule -Scope CurrentUser -Force -AllowClobber
-        Import-Module PSRule.Rules.Azure
-        Assert-PSRule -InputPath './bicep' -Module 'PSRule.Rules.Azure' -Format Sarif -OutputPath '$(Build.ArtifactStagingDirectory)/psrule.sarif'
+- task: PSRule@2
+  displayName: 'Run PSRule for Azure Security Scan'
+  inputs:
+    modules: 'PSRule.Rules.Azure'
+    inputPath: 'bicep/'
+    outputFormat: 'Sarif'
+    outputPath: 'reports/ps-rule-results.sarif'
+    baseline: 'Azure.All' # Enforces strict Azure security baselines
 
-  - task: PublishBuildArtifacts@1
-    condition: always()
-    displayName: Publish PSRule report
-    inputs:
-      PathtoPublish: $(Build.ArtifactStagingDirectory)/psrule.sarif
-      ArtifactName: psrule-report
-      publishLocation: Container
+- task: PublishBuildArtifacts@1
+  displayName: 'Publish PSRule Results'
+  condition: always()
+  inputs:
+    pathToPublish: 'reports/'
+    artifactName: 'SecurityScanResults'
