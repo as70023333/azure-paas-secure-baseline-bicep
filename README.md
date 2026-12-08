@@ -21,3 +21,14 @@ The Azure DevOps pipeline utilizes **PSRule for Azure** to scan all Bicep templa
 1. Fork this repository.
 2. Connect to your Azure DevOps project.
 3. Run the `azure-pipeline-security-gate.yml` pipeline to validate the Bicep modules.
+
+## What These Modules Do
+1. APIM with mTLS: You understand mutual TLS for client certificate validation, which is explicitly mentioned in the JD.
+2. Key Vault with Private Endpoints: You can isolate PaaS resources to prevent public internet exposure (NIST SC-7).
+3. Diagnostic Settings to Log Analytics: You know how to send logs to Sentinel for detection (JD: "Onboard data connectors").
+4. Managed Identities: You use system-assigned managed identities instead of secrets (JD: "managed identities").
+5. RBAC Authorization: You enforce least privilege using Entra ID RBAC instead of legacy access policies.
+6. Soft-Delete and Purge Protection: You prevent accidental data loss (NIST SC-28).
+
+Next Steps
+    Test the deployment locally using az deployment group validate or push to Azure DevOps and run the pipeline.
