@@ -1,0 +1,48 @@
+trigger:
+  branches:
+    include:
+      - main
+
+pr:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - checkout: self
+
+  - task: AzureCLI@2
+    displayName: Build Bicep templates
+    inputs:
+      azureSubscription: $(azureServiceConnection)
+      scriptType: bash
+      scriptLocation: inlineScript
+      inlineScript: |
+        set -euo pipefail
+        find bicep -name '*.bicep' -print0 | while IFS= read -r -d '' file; do
+          echo "Building ${file}"
+          az bicep build --file "${file}" --stdout >/dev/null
+        done
+
+  - task: PowerShell@2
+    displayName: Run PSRule for Azure security checks
+    inputs:
+      targetType: inline
+      pwsh: true
+      script: |
+        $ErrorActionPreference = 'Stop'
+        Install-Module PSRule.Rules.Azure -Scope CurrentUser -Force -AllowClobber
+        Install-Module PSRule -Scope CurrentUser -Force -AllowClobber
+        Import-Module PSRule.Rules.Azure
+        Assert-PSRule -InputPath './bicep' -Module 'PSRule.Rules.Azure' -Format Sarif -OutputPath '$(Build.ArtifactStagingDirectory)/psrule.sarif'
+
+  - task: PublishBuildArtifacts@1
+    condition: always()
+    displayName: Publish PSRule report
+    inputs:
+      PathtoPublish: $(Build.ArtifactStagingDirectory)/psrule.sarif
+      ArtifactName: psrule-report
+      publishLocation: Container

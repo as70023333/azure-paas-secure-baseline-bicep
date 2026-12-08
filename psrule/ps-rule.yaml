@@ -1,0 +1,11 @@
+# PSRule for Azure configuration
+# See https://aka.ms/ps-rule for configuration options.
+
+requires:
+  PSRule.Rules.Azure: '>=1.0.0'
+
+configuration:
+  # Enable expansion of Bicep modules when evaluating templates.
+  AZURE_BICEP_FILE_EXPANSION: true
+  # Set a default region for location-aware rules; override for your deployment.
+  AZURE_LOCATION: eastus
