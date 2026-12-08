@@ -141,7 +141,7 @@ Any violation will fail the assertion and print the specific rule, resource, and
 
 ---
 
-## What This Proves to a Hiring Panel
+## What This Shows
 
 - **Secure delivery is a first-class concern**, not a checklist item reviewed after deployment.
 - **Bicep is a first-class IaC language**, not just a Terraform afterthought.
